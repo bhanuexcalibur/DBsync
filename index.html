@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DBSync &times; Bhanu Kumar &middot; Proof of Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@300;400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:       #06090a;
+  --bg2:      #0b0f10;
+  --bg3:      #101616;
+  --bg4:      #151d1c;
+  --bg5:      #1b2523;
+  --bdr:      rgba(255,255,255,0.07);
+  --bmd:      rgba(255,255,255,0.13);
+  --blg:      rgba(255,255,255,0.22);
+  --t1:       #edf3f0;
+  --t2:       #8b9995;
+  --t3:       #4b5854;
+  --signal:      #3fd68c;
+  --signal-dim:  rgba(63,214,140,0.10);
+  --signal-glow: rgba(63,214,140,0.24);
+  --signal-t:    #7fe8b4;
+  --gold:        #f3b94c;
+  --gold-dim:    rgba(243,185,76,0.11);
+  --gold-glow:   rgba(243,185,76,0.22);
+  --gold-t:      #f8cf85;
+  --red:         #ef6b62;
+}
+
+html{scroll-behavior:smooth;scroll-padding-top:64px;}
+body{
+  background:var(--bg);color:var(--t1);
+  font-family:'Manrope',system-ui,sans-serif;
+  font-size:16px;line-height:1.7;font-weight:400;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(680px 460px at 14% -6%, rgba(63,214,140,0.07), transparent 60%),
+    radial-gradient(620px 420px at 96% 10%, rgba(243,185,76,0.05), transparent 60%);
+}
+
+::selection{background:var(--signal-dim);color:var(--t1);}
+a{color:inherit;}
+img,svg{display:block;}
+
+.pbar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--signal),var(--gold));z-index:500;width:0%;transition:width 0.1s linear;}
+
+.nav{position:sticky;top:0;z-index:300;background:rgba(6,9,10,0.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--bdr);padding:0 5vw;}
+.nav-i{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px;}
+.nav-brand{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--t1);letter-spacing:0.02em;white-space:nowrap;display:flex;align-items:center;gap:8px;text-decoration:none;}
+.nav-brand .dot{width:6px;height:6px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 0 var(--signal-glow);animation:dotpulse 2.6s ease-in-out infinite;}
+@keyframes dotpulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.45;transform:scale(0.72);}}
+.nav-brand b{font-weight:500;color:var(--t1);}
+.nav-brand span{color:var(--t3);}
+.nav-links{display:flex;gap:2px;flex-wrap:wrap;}
+.np{font-size:12px;font-weight:500;padding:6px 12px;border-radius:6px;border:1px solid transparent;color:var(--t2);background:transparent;text-decoration:none;transition:all 0.13s;white-space:nowrap;font-family:'JetBrains Mono',monospace;letter-spacing:0.01em;}
+.np:hover{border-color:var(--bdr);color:var(--t1);background:var(--bg3);}
+.np.cta{background:var(--signal);border-color:var(--signal);color:#052014;font-weight:600;margin-left:6px;}
+.np.cta:hover{opacity:0.88;}
+.hbg{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px;flex-shrink:0;}
+.hbg span{display:block;width:20px;height:1.5px;background:var(--t1);border-radius:2px;transition:transform .3s,opacity .3s;}
+.hbg.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg);}
+.hbg.open span:nth-child(2){opacity:0;}
+.hbg.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);}
+.mob-menu{display:none;position:fixed;inset:0;top:60px;background:var(--bg);z-index:290;flex-direction:column;padding:26px 5vw;gap:0;border-top:1px solid var(--bdr);}
+.mob-menu.open{display:flex;}
+.mob-menu a{display:block;font-size:18px;font-family:'Newsreader',serif;font-style:italic;font-weight:400;color:var(--t1);text-decoration:none;padding:15px 0;border-bottom:1px solid var(--bdr);}
+.mob-menu a:last-child{border-bottom:none;}
+.mob-menu a.mcta{color:var(--signal-t);}
+@media(max-width:760px){.nav-links{display:none;}.hbg{display:flex;}}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 5vw;position:relative;z-index:1;}
+section.part{padding:84px 0;border-bottom:1px solid var(--bdr);}
+
+.rv{opacity:0;transform:translateY(14px);transition:opacity 0.55s ease,transform 0.55s ease;}
+.rv.in{opacity:1;transform:none;}
+
+.hero{padding:86px 5vw 76px;max-width:1180px;margin:0 auto;position:relative;z-index:1;border-bottom:1px solid var(--bdr);}
+.hero-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:500;letter-spacing:0.13em;text-transform:uppercase;color:var(--t3);margin-bottom:22px;}
+.hero-hed{font-family:'Newsreader',serif;font-weight:400;font-style:italic;font-size:clamp(32px,5.6vw,58px);line-height:1.1;letter-spacing:-0.01em;color:var(--t1);margin-bottom:18px;max-width:840px;}
+.hero-sub{font-size:clamp(15px,1.7vw,17.5px);color:var(--t2);max-width:620px;line-height:1.7;margin-bottom:40px;font-weight:400;}
+.hero-sub strong{color:var(--t1);font-weight:600;}
+
+/* ===== ENGINE WIDGET (hero interaction) ===== */
+.eng-caption{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3);letter-spacing:0.04em;margin-bottom:14px;}
+.eng-toggle{display:inline-flex;gap:4px;background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;padding:4px;margin-bottom:20px;}
+.etab{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;padding:9px 16px;border-radius:7px;border:none;background:transparent;color:var(--t2);cursor:pointer;transition:all 0.15s;}
+.etab.on{background:var(--signal);color:#052014;font-weight:600;}
+.etab:not(.on):hover{color:var(--t1);}
+
+.eng-stage{background:var(--bg2);border:1px solid var(--bdr);border-radius:14px;padding:28px 24px;margin-bottom:16px;min-height:250px;}
+.epanel{display:none;}
+.epanel.on{display:block;}
+
+/* replicate mode */
+.rep-row{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:center;gap:6px;margin-bottom:20px;}
+@media(max-width:700px){.rep-row{grid-template-columns:1fr;gap:14px;}.rep-arrow{display:none;}}
+.rep-node{background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;padding:14px 14px;text-align:center;transition:border-color 0.3s,background 0.3s;}
+.rep-node.src{border-color:rgba(63,214,140,0.3);}
+.rep-node.active{border-color:rgba(243,185,76,0.5);background:var(--gold-dim);}
+.rep-node-lab{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin-bottom:6px;}
+.rep-node-name{font-family:'Newsreader',serif;font-style:italic;font-size:15px;color:var(--t1);}
+.rep-node-tag{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--t3);margin-top:6px;min-height:14px;transition:color 0.3s;}
+.rep-node-tag.synced{color:var(--signal-t);}
+.rep-arrow{width:100%;height:2px;background:var(--bdr);position:relative;overflow:visible;}
+.rep-pulse{position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold-glow);opacity:0;transform:translateX(0);}
+.rep-pulse.run{animation:pulsemove 1s ease-in-out 1;}
+@keyframes pulsemove{0%{opacity:0;transform:translateX(0);}10%{opacity:1;}90%{opacity:1;}100%{opacity:0;transform:translateX(calc(100% - 8px));}}
+.rep-targets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+@media(max-width:700px){.rep-targets{grid-template-columns:1fr;}}
+.rep-event{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--t3);margin-bottom:16px;}
+.rep-event .field{color:var(--gold-t);}
+
+/* automate mode */
+.auto-flow{display:flex;flex-direction:column;gap:10px;margin-bottom:18px;}
+.auto-step{display:flex;align-items:center;gap:14px;background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;padding:14px 16px;transition:border-color 0.3s,background 0.3s;}
+.auto-step.active{border-color:rgba(63,214,140,0.4);background:var(--signal-dim);}
+.auto-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3);width:20px;flex-shrink:0;}
+.auto-step.active .auto-num{color:var(--signal-t);}
+.auto-body{flex:1;min-width:0;}
+.auto-title{font-size:13.5px;color:var(--t1);font-weight:500;}
+.auto-sub{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--t3);margin-top:2px;}
+.auto-check{width:18px;height:18px;border-radius:50%;border:1px solid var(--bmd);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.3s;}
+.auto-check.done{background:var(--signal);border-color:var(--signal);}
+.auto-check svg{width:10px;height:10px;opacity:0;transition:opacity 0.2s;}
+.auto-check.done svg{opacity:1;}
+
+.eng-run{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--t2);background:transparent;border:1px solid var(--bdr);border-radius:7px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all 0.15s;}
+.eng-run:hover{border-color:var(--bmd);color:var(--t1);background:var(--bg3);}
+.eng-run svg{width:12px;height:12px;}
+.eng-run.invite{animation:invitePulse 1.15s ease-in-out 3;}
+@keyframes invitePulse{0%,100%{transform:scale(1);border-color:var(--bdr);}50%{transform:scale(1.045);border-color:rgba(243,185,76,0.5);color:var(--gold-t);}}
+
+.hero-toc{display:flex;gap:8px;flex-wrap:wrap;}
+.toc-pill{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3);text-decoration:none;letter-spacing:0.02em;padding:7px 13px;border:1px solid var(--bdr);border-radius:20px;transition:all 0.15s;}
+.toc-pill:hover{color:var(--t1);border-color:var(--bmd);background:var(--bg3);}
+
+/* ===== SECTION LABEL ===== */
+.sec-label{display:flex;align-items:center;gap:14px;margin-bottom:28px;}
+.sec-num{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--signal-t);background:var(--signal-dim);border:1px solid rgba(63,214,140,0.22);border-radius:4px;padding:3px 10px;white-space:nowrap;}
+.sec-title{font-size:11px;font-weight:600;letter-spacing:0.13em;text-transform:uppercase;color:var(--t3);font-family:'JetBrains Mono',monospace;}
+.part-h{font-family:'Newsreader',serif;font-style:italic;font-weight:400;font-size:clamp(24px,3.4vw,36px);line-height:1.22;color:var(--t1);margin-bottom:14px;max-width:780px;}
+.part-lead{font-size:15px;color:var(--t2);line-height:1.75;max-width:700px;margin-bottom:34px;}
+.part-lead strong{color:var(--t1);font-weight:600;}
+
+/* ===== TABS ===== */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+.tab{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;padding:7px 16px;border-radius:7px;border:1px solid var(--bdr);color:var(--t2);background:transparent;cursor:pointer;transition:all 0.13s;}
+.tab:hover{border-color:var(--bmd);color:var(--t1);}
+.tab.on{background:var(--bg4);border-color:var(--bmd);color:var(--t1);}
+.tab.on.gold{border-color:rgba(243,185,76,0.4);color:var(--gold-t);background:var(--gold-dim);}
+.tpanel{display:none;}
+.tpanel.on{display:block;}
+
+.panel-box{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;padding:26px;}
+.panel-box.gold{border-color:rgba(243,185,76,0.18);}
+.panel-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin-bottom:14px;display:block;}
+.panel-h{font-family:'Newsreader',serif;font-style:italic;font-weight:400;font-size:clamp(17px,2.2vw,22px);color:var(--t1);line-height:1.34;margin-bottom:14px;}
+.panel-body{font-size:14.5px;color:var(--t2);line-height:1.78;}
+.panel-body strong{color:var(--t1);font-weight:600;}
+.panel-why{margin-top:16px;font-size:12.5px;color:var(--t3);line-height:1.68;padding:13px 15px;background:var(--bg3);border-radius:7px;border-left:2px solid rgba(243,185,76,0.4);}
+.panel-why strong{color:var(--t2);}
+
+.asset-card{margin-top:16px;background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;padding:18px 20px;}
+.asset-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold-t);margin-bottom:10px;display:inline-block;background:var(--gold-dim);padding:3px 9px;border-radius:4px;}
+.asset-text{font-size:14px;color:var(--t1);line-height:1.7;font-style:italic;font-family:'Newsreader',serif;}
+
+/* ===== CATEGORY CARDS ===== */
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+@media(max-width:900px){.cat-grid{grid-template-columns:1fr;}}
+.cat-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:20px 18px;}
+.cat-card.rec{border-color:rgba(63,214,140,0.32);background:var(--signal-dim);}
+.cat-tag{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);background:var(--bg3);border:1px solid var(--bdr);border-radius:4px;padding:3px 9px;display:inline-block;margin-bottom:12px;}
+.cat-card.rec .cat-tag{color:var(--signal-t);background:rgba(63,214,140,0.14);border-color:rgba(63,214,140,0.3);}
+.cat-card h4{font-family:'Newsreader',serif;font-style:italic;font-weight:500;font-size:18px;color:var(--t1);margin-bottom:10px;}
+.cat-card p{font-size:12.5px;color:var(--t2);line-height:1.62;}
+
+/* ===== CONTENT PIPELINE ===== */
+.lp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+@media(max-width:900px){.lp-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:560px){.lp-grid{grid-template-columns:1fr;}}
+.lp-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:20px 18px;}
+.lp-card.gold{border-color:rgba(243,185,76,0.28);background:var(--gold-dim);}
+.lp-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--signal-t);background:var(--signal-dim);border:1px solid rgba(63,214,140,0.2);border-radius:4px;padding:3px 9px;display:inline-block;margin-bottom:12px;}
+.lp-card.gold .lp-tag{color:var(--gold-t);background:rgba(243,185,76,0.16);border-color:rgba(243,185,76,0.3);}
+.lp-card h4{font-family:'Newsreader',serif;font-style:italic;font-weight:500;font-size:17px;color:var(--t1);margin-bottom:12px;}
+.lp-card p{font-size:12.5px;color:var(--t2);line-height:1.62;}
+
+/* ===== COMPETITIVE TABLE ===== */
+.comp-table{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;}
+.comp-row{display:grid;grid-template-columns:150px 1fr 1fr;border-bottom:1px solid var(--bdr);}
+.comp-row:last-child{border-bottom:none;}
+.comp-cell{padding:16px 20px;font-size:13px;color:var(--t2);line-height:1.62;border-right:1px solid var(--bdr);}
+.comp-row .comp-cell:last-child{border-right:none;}
+.comp-tool{font-family:'Newsreader',serif;font-style:italic;font-size:16.5px;color:var(--t1);}
+.comp-head-row{background:var(--bg3);}
+.comp-head-row .comp-cell{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);font-weight:600;padding:12px 20px;}
+.comp-row.hi{background:rgba(63,214,140,0.05);}
+@media(max-width:760px){.comp-row{grid-template-columns:1fr;}.comp-cell{border-right:none;border-bottom:1px solid var(--bdr);}.comp-row .comp-cell:last-child{border-bottom:none;}.comp-head-row{display:none;}}
+
+.pull{margin-top:26px;font-family:'Newsreader',serif;font-style:italic;font-weight:400;font-size:clamp(18px,2.6vw,24px);color:var(--t1);line-height:1.45;border-left:2px solid var(--gold);padding-left:20px;max-width:700px;}
+.disclaimer{margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--t3);line-height:1.7;}
+
+/* ===== WORK GRID ===== */
+.wgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+@media(max-width:760px){.wgrid{grid-template-columns:1fr;}}
+.wcard{display:block;background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:22px;text-decoration:none;transition:all 0.15s;position:relative;}
+.wcard:hover{border-color:var(--bmd);background:var(--bg3);}
+.wcard-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);letter-spacing:0.04em;text-transform:uppercase;display:block;margin-bottom:10px;}
+.wcard h4{font-family:'Newsreader',serif;font-style:italic;font-weight:500;font-size:19px;color:var(--t1);margin-bottom:8px;}
+.wcard p{font-size:13.5px;color:var(--t2);line-height:1.68;margin-bottom:6px;}
+.wcard-arr{position:absolute;top:22px;right:22px;color:var(--t3);font-size:14px;transition:all 0.15s;}
+.wcard:hover .wcard-arr{color:var(--gold-t);transform:translateX(2px);}
+.wcard.full{grid-column:1/-1;}
+
+/* ===== SIGNATURE / FOOTER ===== */
+.sig{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:24px;padding:56px 0 60px;}
+.sig-name{font-family:'Newsreader',serif;font-style:italic;font-size:26px;color:var(--t1);margin-bottom:8px;}
+.sig-name span{color:var(--t3);}
+.sig-links{font-size:13.5px;color:var(--t2);line-height:1.9;}
+.sig-links a{text-decoration:none;color:var(--t2);transition:color 0.15s;}
+.sig-links a:hover{color:var(--signal-t);}
+.sig-btns{display:flex;gap:10px;flex-wrap:wrap;}
+.sbtn{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:500;padding:11px 20px;border-radius:8px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all 0.15s;}
+.sbtn.pri{background:var(--signal);color:#052014;}
+.sbtn.pri:hover{opacity:0.88;}
+.sbtn.ghost{border:1px solid var(--bdr);color:var(--t1);}
+.sbtn.ghost:hover{border-color:var(--bmd);background:var(--bg3);}
+.note{font-size:11.5px;color:var(--t3);font-family:'JetBrains Mono',monospace;padding:22px 0 40px;border-top:1px solid var(--bdr);line-height:1.8;}
+
+@media(max-width:600px){
+  .sec-label{flex-wrap:wrap;}
+  section.part{padding:60px 0;}
+  .hero{padding:64px 5vw 56px;}
+}
+</style>
+</head>
+<body>
+
+<div class="pbar" id="pbar"></div>
+
+<nav class="nav">
+  <div class="nav-i">
+    <a href="#top" class="nav-brand"><span class="dot"></span><b>Bhanu Kumar</b><span>&nbsp;&times;&nbsp;DBSync</span></a>
+    <div class="nav-links">
+      <a class="np" href="#category">Category</a>
+      <a class="np" href="#messaging">Messaging</a>
+      <a class="np" href="#content">Content</a>
+      <a class="np" href="#position">Position</a>
+      <a class="np" href="#proof">Proof</a>
+      <a class="np" href="#work">Work</a>
+      <a class="np cta" href="mailto:bhanukumar0902@gmail.com">Say hello</a>
+    </div>
+    <button class="hbg" id="hbg" onclick="toggleMob()" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mob-menu" id="mobm">
+  <a href="#category" onclick="closeMob()">01 / Category</a>
+  <a href="#messaging" onclick="closeMob()">02 / Messaging</a>
+  <a href="#content" onclick="closeMob()">03 / Content Plan</a>
+  <a href="#position" onclick="closeMob()">04 / Ecosystem &amp; Position</a>
+  <a href="#proof" onclick="closeMob()">05 / Proof in Public</a>
+  <a href="#work" onclick="closeMob()">06 / Other Work</a>
+  <a class="mcta" href="mailto:bhanukumar0902@gmail.com" onclick="closeMob()">Say hello &rarr;</a>
+</div>
+
+<div id="top"></div>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero-eyebrow rv">Proof of Work &middot; Product Marketer &middot; DBSync</div>
+  <h1 class="hero-hed rv">DBSync doesn&rsquo;t have a product problem. It has a category problem.</h1>
+  <p class="hero-sub rv">Two engines, one platform, priced flat. Here&rsquo;s how I&rsquo;d name that category, sharpen the CDC messaging, and turn tomorrow&rsquo;s webinar into more than a one off.</p>
+
+  <div class="eng-caption rv">Two engines, one platform. Try either one before reading further:</div>
+  <div class="eng-toggle rv">
+    <button class="etab on" id="tabRep" onclick="setEngine('replicate')">Replicate data</button>
+    <button class="etab" id="tabAuto" onclick="setEngine('automate')">Automate workflow</button>
+  </div>
+
+  <div class="eng-stage rv" id="engStage">
+    <div class="epanel on" id="panelReplicate">
+      <div class="rep-event">Change detected: <span class="field">Opportunity.Stage</span> &middot; Negotiation &rarr; Closed Won</div>
+      <div class="rep-row">
+        <div class="rep-node src" id="repSrc">
+          <div class="rep-node-lab">Source</div>
+          <div class="rep-node-name">Salesforce</div>
+        </div>
+        <div class="rep-arrow" id="arrowGate"><div class="rep-pulse" id="pulseGate"></div></div>
+        <div class="rep-node" id="repGate">
+          <div class="rep-node-lab">Engine</div>
+          <div class="rep-node-name">Schema-aware sync</div>
+        </div>
+        <div class="rep-arrow" style="opacity:0;"></div>
+        <div style="opacity:0;"></div>
+      </div>
+      <div class="rep-targets">
+        <div class="rep-node" id="tgt1"><div class="rep-node-lab">Target</div><div class="rep-node-name">Database</div><div class="rep-node-tag" id="tag1">waiting&hellip;</div></div>
+        <div class="rep-node" id="tgt2"><div class="rep-node-lab">Target</div><div class="rep-node-name">Data warehouse</div><div class="rep-node-tag" id="tag2">waiting&hellip;</div></div>
+        <div class="rep-node" id="tgt3"><div class="rep-node-lab">Target</div><div class="rep-node-name">Snowflake</div><div class="rep-node-tag" id="tag3">waiting&hellip;</div></div>
+      </div>
+    </div>
+
+    <div class="epanel" id="panelAutomate">
+      <div class="rep-event">Trigger fired: new Opportunity marked Closed Won in Salesforce</div>
+      <div class="auto-flow">
+        <div class="auto-step" id="aStep1">
+          <div class="auto-num">01</div>
+          <div class="auto-body"><div class="auto-title">Trigger: Closed Won opportunity</div><div class="auto-sub">Salesforce &middot; watched in real time</div></div>
+          <div class="auto-check" id="aCheck1"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#052014" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+        <div class="auto-step" id="aStep2">
+          <div class="auto-num">02</div>
+          <div class="auto-body"><div class="auto-title">Map fields to an invoice</div><div class="auto-sub">No-code drag and drop mapping</div></div>
+          <div class="auto-check" id="aCheck2"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#052014" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+        <div class="auto-step" id="aStep3">
+          <div class="auto-num">03</div>
+          <div class="auto-body"><div class="auto-title">Action: invoice created</div><div class="auto-sub">QuickBooks &middot; no manual entry</div></div>
+          <div class="auto-check" id="aCheck3"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="#052014" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="eng-run" id="engRunBtn" onclick="runEngine()">
+      <svg viewBox="0 0 14 14" fill="none"><path d="M12.5 7a5.5 5.5 0 1 1-1.6-3.87M12.5 1.5v3.13H9.37" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Run it again &rarr;
+    </button>
+  </div>
+
+  <div class="hero-toc rv" style="margin-top:30px;">
+    <a class="toc-pill" href="#category">01 Category</a>
+    <a class="toc-pill" href="#messaging">02 Messaging</a>
+    <a class="toc-pill" href="#content">03 Content Plan</a>
+    <a class="toc-pill" href="#position">04 Ecosystem &amp; Position</a>
+    <a class="toc-pill" href="#proof">05 Proof</a>
+    <a class="toc-pill" href="#work">06 Other Work</a>
+  </div>
+</section>
+
+<!-- ============ 01 CATEGORY ============ -->
+<section class="part" id="category">
+  <div class="wrap">
+    <div class="sec-label rv"><span class="sec-num">01</span><span class="sec-title">Category to Position</span></div>
+    <h2 class="part-h rv">DBSync already drew the map. It just hasn&rsquo;t named the space it&rsquo;s standing in.</h2>
+    <p class="part-lead rv">The platform page already makes the argument: basic tools with no real time sync on one end, Boomi and MuleSoft class platforms that need a dev team and a multi month rollout on the other, and DBSync in between with flat pricing and a setup that goes live in minutes instead of months. That map is strong. What&rsquo;s missing is a name that can actually own a market, not just describe a feature. A category name earns that by riding a search term buyers already type, covering both engines instead of one, and leaving room between DBSync and the bigger incumbents already sitting on adjacent territory. Here are three candidates measured against that bar.</p>
+
+    <div class="cat-grid rv">
+      <div class="cat-card rec">
+        <span class="cat-tag">Recommended</span>
+        <h4>Business-Ready DataOps</h4>
+        <p><strong style="color:var(--t1);">Rides an existing search term</strong> instead of inventing one. DataOps is already an analyst-recognized category with real search volume, so DBSync doesn&rsquo;t have to build demand from zero, it has to earn a slice of demand that already exists.</p>
+        <p style="margin-top:8px;"><strong style="color:var(--t1);">Covers both engines.</strong> DataOps reads as replication and pipeline management, workflow automation fits underneath it without feeling bolted on.</p>
+        <p style="margin-top:8px;"><strong style="color:var(--t1);">The modifier does the positioning work.</strong> &ldquo;Business-Ready&rdquo; is the wedge against Databricks- and Monte Carlo-scale DataOps tools built for a dedicated data platform team, and echoes the JD&rsquo;s own language almost word for word.</p>
+      </div>
+      <div class="cat-card">
+        <span class="cat-tag">Option B</span>
+        <h4>Operational Data Movement</h4>
+        <p>Describes the replication engine precisely and reads well in a sales deck. The weakness is the same reason it reads well: it&rsquo;s descriptive rather than a term anyone searches, and it doesn&rsquo;t naturally stretch to cover Cloud Workflow, so it risks boxing DBSync into one engine of two.</p>
+      </div>
+      <div class="cat-card">
+        <span class="cat-tag">Option C</span>
+        <h4>Practical Integration Platform</h4>
+        <p>Broad enough to cover everything DBSync does, and closest to how the platform page already talks about itself. But &ldquo;practical&rdquo; is a quality claim, not a category, every vendor in this space would say the same word about itself, so it&rsquo;s hard to own or search for.</p>
+      </div>
+    </div>
+    <p class="disclaimer">This is my read on category naming, not an internal DBSync decision. Flagging it as a hypothesis worth pressure-testing against actual win-loss notes and G2 search data before it goes anywhere near a homepage.</p>
+  </div>
+</section>
+
+<!-- ============ 02 MESSAGING ============ -->
+<section class="part" id="messaging">
+  <div class="wrap">
+    <div class="sec-label rv"><span class="sec-num">02</span><span class="sec-title">Feature to Message</span></div>
+    <h2 class="part-h rv">The CDC page reads like a spec sheet. A DBA&rsquo;s Monday doesn&rsquo;t.</h2>
+    <p class="part-lead rv">DBSync&rsquo;s replication docs are genuinely strong on mechanism: schema automation, cross-cloud sync, support for MySQL, SQL Server, Oracle, and PostgreSQL, syncs that can run as often as every five minutes. What they don&rsquo;t lead with is the failure mode this actually replaces, the ticket that gets filed every time someone adds a custom field and a manual ETL mapping quietly breaks.</p>
+
+    <div class="tabs rv">
+      <button class="tab on" data-tab="t1a" onclick="setTab(this,'t1a')">As it reads now</button>
+      <button class="tab" data-tab="t1b" onclick="setTab(this,'t1b')">Rewrite for a DBA</button>
+    </div>
+
+    <div class="tpanel on rv" data-panel="t1a">
+      <div class="panel-box">
+        <span class="panel-tag">mydbsync.com &middot; current framing</span>
+        <p class="panel-body">The replication pages are organized by capability: schema automation that eliminates manual mapping, deployment options for on-cloud or on-prem, the list of supported databases, and the roster of cloud apps it syncs. It&rsquo;s accurate and complete. It&rsquo;s also written the way an engineering team would describe its own product, feature by feature, not the way a DBA would describe the problem they were trying to get off their plate.</p>
+      </div>
+    </div>
+
+    <div class="tpanel rv" data-panel="t1b">
+      <div class="panel-box gold">
+        <span class="panel-tag">rewrite, CDC landing page</span>
+        <div class="panel-h">A schema change shouldn&rsquo;t need a ticket.</div>
+        <p class="panel-body">DBSync adapts to schema changes automatically and keeps your warehouse in sync every few minutes, no manual remapping, no rebuild.</p>
+        <div class="panel-why"><strong>Why this works:</strong> one sentence, one problem the buyer already recognizes, two details that are already true and already public, they just live three clicks deep in the FAQ today.</div>
+      </div>
+      <div class="asset-card">
+        <span class="asset-tag">Sample &middot; landing page subhead</span>
+        <p class="asset-text">&ldquo;Add a field to Salesforce today. Your replicated schema updates on the next sync, no ticket, no rebuild.&rdquo;</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 CONTENT PLAN ============ -->
+<section class="part" id="content">
+  <div class="wrap">
+    <div class="sec-label rv"><span class="sec-num">03</span><span class="sec-title">Content Plan</span></div>
+    <h2 class="part-h rv">Tomorrow&rsquo;s webinar is a good anchor. It shouldn&rsquo;t be a one-off.</h2>
+    <p class="part-lead rv">DBSync has a live webinar on the calendar for July 15, walking through cutting SQL-to-Databricks pipeline lag from 14 hours to 90 seconds. That number is a genuinely good hook, and right now it&rsquo;s scheduled to live and die as a single event. Here&rsquo;s the chain I&rsquo;d build around it, using formats the JD already asks for: webinars, blog posts, sales collateral, and video.</p>
+
+    <div class="lp-grid rv">
+      <div class="lp-card">
+        <span class="lp-tag">T-minus 3 days &middot; Blog</span>
+        <h4>The pre-read</h4>
+        <p>A short post titled around the 14-hour-to-90-second number, explaining what actually causes SQL-to-Databricks lag today and why most teams route around it with brittle overnight batch jobs. Ends with the registration link, not a hard sell.</p>
+      </div>
+      <div class="lp-card gold">
+        <span class="lp-tag">Jul 15 &middot; Live webinar</span>
+        <h4>The event, as scheduled</h4>
+        <p>Already on the calendar. I&rsquo;d add one live poll early in the session, asking attendees how they move data into Databricks today, both to keep the room engaged and to hand sales a live intent signal for follow-up.</p>
+      </div>
+      <div class="lp-card">
+        <span class="lp-tag">Post-event &middot; Enablement</span>
+        <h4>The AE one-pager</h4>
+        <p>A single leave-behind that turns the 14-hour-to-90-second stat into a discovery question AEs can actually ask on a call: &ldquo;how long does your current Databricks pipeline take to catch up after a schema change?&rdquo;</p>
+      </div>
+      <div class="lp-card">
+        <span class="lp-tag">Week after &middot; Nurture</span>
+        <h4>The long tail</h4>
+        <p>Three short clips cut from the recording, distributed to LinkedIn and an email nurture for anyone who registered but didn&rsquo;t attend live, in the same case-study voice already used for Scotiabank and American Tower.</p>
+      </div>
+    </div>
+    <p class="disclaimer">The July 15 webinar date and title are pulled directly from DBSync&rsquo;s public events page. Everything downstream of it, the pre-read, the poll question, the one-pager, and the nurture sequence, is my proposal for how I&rsquo;d extend it.</p>
+  </div>
+</section>
+
+<!-- ============ 04 ECOSYSTEM & POSITION ============ -->
+<section class="part" id="position">
+  <div class="wrap">
+    <div class="sec-label rv"><span class="sec-num">04</span><span class="sec-title">Ecosystem &amp; Position</span></div>
+    <h2 class="part-h rv">The AWS connectors are shipped. The AWS-specific story isn&rsquo;t yet.</h2>
+    <p class="part-lead rv">DBSync already ships Redshift, S3, Snowflake, Azure, Fabric, and Databricks connectors, and lists Microsoft and Oracle among its technology partners. That&rsquo;s the raw material for exactly the co-marketing motion the JD asks for. I&rsquo;d start with one asset per cloud rather than one generic partner deck: a &ldquo;Redshift ELT in minutes&rdquo; explainer for AWS, and a Fabric-specific replication guide for Azure, each built to be shareable inside that partner&rsquo;s own ecosystem content.</p>
+
+    <div class="comp-table rv">
+      <div class="comp-row comp-head-row">
+        <div class="comp-cell">Tool</div>
+        <div class="comp-cell">What it&rsquo;s generally known for</div>
+        <div class="comp-cell">Typical trade-off worth confirming</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-cell"><span class="comp-tool">Fivetran</span></div>
+        <div class="comp-cell">Fully managed ELT connectors built for modern cloud warehouses, a strong CDC pedigree in the category.</div>
+        <div class="comp-cell">Pricing in this space is often usage or row-volume based, worth confirming current rates directly, and the no-code business workflow side isn&rsquo;t the focus.</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-cell"><span class="comp-tool">Boomi / MuleSoft-class</span></div>
+        <div class="comp-cell">Enterprise iPaaS with deep governance and a large connector catalog.</div>
+        <div class="comp-cell">This is the &ldquo;complex platform&rdquo; bucket DBSync&rsquo;s own site contrasts itself against: implementations of this scale typically run longer and often involve a dedicated integration team.</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-cell"><span class="comp-tool">In-house scripts</span></div>
+        <div class="comp-cell">Free to start, fully flexible, built by whoever had time that sprint.</div>
+        <div class="comp-cell">Schema changes tend to become tickets, and there&rsquo;s no vendor support line if a sync breaks overnight.</div>
+      </div>
+      <div class="comp-row hi">
+        <div class="comp-cell"><span class="comp-tool">DBSync</span></div>
+        <div class="comp-cell">Two engines, replication and no-code workflow, on one flat-priced platform.</div>
+        <div class="comp-cell">SOC 2 Type II, HIPAA and GDPR compliant out of the box, live in minutes, and already trusted by regulated customers like Scotiabank for over a decade.</div>
+      </div>
+    </div>
+
+    <div class="pull rv">DBSync&rsquo;s real competition usually isn&rsquo;t one company. It&rsquo;s a DBA&rsquo;s spreadsheet on one side and a lengthy enterprise iPaaS contract on the other, both technically working, both worth questioning on cost and speed.</div>
+    <p class="disclaimer">Competitor descriptions above reflect general category reputation, not confirmed current pricing or feature sets. Worth verifying against each vendor&rsquo;s own site before this goes into a battlecard.</p>
+  </div>
+</section>
+
+<!-- ============ 05 PROOF IN PUBLIC ============ -->
+<section class="part" id="proof">
+  <div class="wrap">
+    <div class="sec-label rv"><span class="sec-num">05</span><span class="sec-title">Proof in Public</span></div>
+    <h2 class="part-h rv">Scotiabank&rsquo;s quote is real. It&rsquo;s buried in a slider.</h2>
+    <p class="part-lead rv">DBSync&rsquo;s own platform page credits Scotiabank with over ten years on the platform, with a named senior developer crediting it for saving development time on Salesforce data transfers and cutting backup failure rates. That&rsquo;s a decade-long, regulated-industry relationship, currently presented the same way as a dozen other logos.</p>
+
+    <div class="tabs rv">
+      <button class="tab on" data-tab="t3a" onclick="setTab(this,'t3a')">What&rsquo;s public now</button>
+      <button class="tab" data-tab="t3b" onclick="setTab(this,'t3b')">What I&rsquo;d build with it</button>
+    </div>
+
+    <div class="tpanel on rv" data-panel="t3a">
+      <div class="panel-box">
+        <span class="panel-tag">mydbsync.com &middot; customer stories</span>
+        <p class="panel-body">A quote from Samuel Tang, a senior developer at Scotiabank, appears alongside a &ldquo;Read Case Study&rdquo; link and a headline noting the bank has used DBSync for over ten years to keep Salesforce data synced to its own servers. It sits in the same rotating format as testimonials from American Tower and a Kenyan microfinance institution, each getting one card and one line.</p>
+      </div>
+    </div>
+
+    <div class="tpanel rv" data-panel="t3b">
+      <div class="panel-box gold">
+        <span class="panel-tag">headline options</span>
+        <ul style="padding-left:18px;font-size:14.5px;color:var(--t2);line-height:2.1;">
+          <li><strong style="color:var(--t1);">&ldquo;Ten years, zero rebuilds: how Scotiabank&rsquo;s Salesforce data has stayed in sync since day one.&rdquo;</strong></li>
+          <li><strong style="color:var(--t1);">&ldquo;A bank doesn&rsquo;t re-platform its data pipeline for fun. Scotiabank hasn&rsquo;t had to.&rdquo;</strong></li>
+        </ul>
+      </div>
+      <div class="asset-card">
+        <span class="asset-tag">Sample &middot; social post</span>
+        <p class="asset-text">&ldquo;Scotiabank has kept Salesforce and its own systems in sync on DBSync for over a decade. No rebuild, no replatform, just fewer failed backups and less time spent maintaining the pipeline by hand.&rdquo;</p>
+      </div>
+      <p class="disclaimer">Built from DBSync&rsquo;s own published customer story. The headlines and the post framing are mine, I haven&rsquo;t seen Scotiabank&rsquo;s internal numbers beyond what DBSync has already made public.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 OTHER RELEVANT WORK ============ -->
+<section class="part" id="work" style="border-bottom:none;">
+  <div class="wrap">
+    <div class="sec-label rv"><span class="sec-num">06</span><span class="sec-title">Other Relevant Work</span></div>
+    <h2 class="part-h rv">Five samples worth a look</h2>
+
+    <div class="wgrid rv">
+      <a class="wcard" href="https://bhanuexcalibur.github.io/Informatica/" target="_blank" rel="noopener">
+        <span class="wcard-tag">Full PoW &nbsp;&middot;&nbsp; Enterprise data integration</span>
+        <h4>Informatica</h4>
+        <p>A messaging audit, cloud modernization GTM brief, and multi-buyer persona work built around the PowerCenter-to-IDMC migration story. Same category as DBSync, same problem of a multi-buyer motion spanning IT and the business.</p>
+        <span class="wcard-arr">&rarr;</span>
+      </a>
+
+      <a class="wcard" href="https://bhanuexcalibur.github.io/Canonical/" target="_blank" rel="noopener">
+        <span class="wcard-tag">Full PoW &nbsp;&middot;&nbsp; Open source / Embedded infra</span>
+        <h4>Canonical</h4>
+        <p>Messaging audit and buyer copy for Ubuntu Core, written across device engineers and the procurement leads who sign off on them. The same two-register problem DBSync has between DBAs and the ops leaders buying on their behalf.</p>
+        <span class="wcard-arr">&rarr;</span>
+      </a>
+
+      <a class="wcard" href="https://bhanuexcalibur.github.io/Continuous/" target="_blank" rel="noopener">
+        <span class="wcard-tag">Full PoW &nbsp;&middot;&nbsp; InfoSec / Financial institutions</span>
+        <h4>Continuous</h4>
+        <p>A cross-sell playbook for pushing a second product into an installed base of 1,600 banks that already trust the first one. DBSync is running the exact same structural play across replication and workflow automation, one customer base, two engines.</p>
+        <span class="wcard-arr">&rarr;</span>
+      </a>
+
+      <a class="wcard" href="https://bhanuexcalibur.github.io/Boundless-PoW/" target="_blank" rel="noopener">
+        <span class="wcard-tag">Full PoW &nbsp;&middot;&nbsp; Compliance infrastructure</span>
+        <h4>Boundless</h4>
+        <p>Three-buyer rewrite for a compliance infrastructure product: risk officer, CTO, and partner BD, each needing a different opening line for the same product. DBSync&rsquo;s SOC 2, HIPAA, and GDPR story needs the same multi-persona treatment across IT, finance, and business users.</p>
+        <span class="wcard-arr">&rarr;</span>
+      </a>
+
+      <a class="wcard full" href="https://bhanuexcalibur.github.io/Stripe/" target="_blank" rel="noopener">
+        <span class="wcard-tag">Full PoW &nbsp;&middot;&nbsp; Developer infrastructure / Pricing</span>
+        <h4>Stripe</h4>
+        <p>A pricing narrative audit and segment copy split across a self-serve developer shipping a first integration and an enterprise buyer who needs the model to hold up with a CFO in the room. DBSync&rsquo;s flat-pricing story against usage-based competitors is the same argument, aimed at a DBA instead of a developer.</p>
+        <span class="wcard-arr">&rarr;</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNATURE -->
+<div class="wrap">
+  <div class="sig">
+    <div>
+      <div class="sig-name">Bhanu <span>Kumar</span></div>
+      <div class="sig-links">
+        <a href="mailto:bhanukumar0902@gmail.com">bhanukumar0902@gmail.com</a><br>
+        <a href="https://linkedin.com/in/bhanuexcalibur" target="_blank" rel="noopener">linkedin.com/in/bhanuexcalibur</a>
+      </div>
+    </div>
+    <div class="sig-btns">
+      <a class="sbtn pri" href="mailto:bhanukumar0902@gmail.com">
+        Get in touch
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2.5 6.5h8M7.5 3.5l3 3-3 3" stroke="#052014" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="sbtn ghost" href="https://drive.google.com/file/d/1VVxBUfuSUvVe2UT8QTWOiOF9SrsZ4iAA/view" target="_blank" rel="noopener">Full resume &rarr;</a>
+    </div>
+  </div>
+  <div class="note">Built for the DBSync Product Marketer role, Bengaluru. Product, pricing, customer, and G2 facts above are sourced from mydbsync.com and DBSync&rsquo;s G2 profile as of July 2026. The category name in section 01 and the headline options in sections 02 and 05 are my proposals, flagged as such, not confirmed DBSync positioning.</div>
+</div>
+
+<script>
+function toggleMob(){document.getElementById('hbg').classList.toggle('open');document.getElementById('mobm').classList.toggle('open');}
+function closeMob(){document.getElementById('hbg').classList.remove('open');document.getElementById('mobm').classList.remove('open');}
+
+function updateProgress(){
+  var h = document.documentElement;
+  var pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  document.getElementById('pbar').style.width = pct + '%';
+}
+window.addEventListener('scroll', updateProgress, {passive:true});
+
+var rvIo = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); } });
+},{threshold:0.12});
+document.querySelectorAll('.rv').forEach(function(el){ rvIo.observe(el); });
+
+function setTab(btn, panelId){
+  var nav = btn.parentElement;
+  nav.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('on'); t.classList.remove('gold'); });
+  btn.classList.add('on');
+  if(panelId === 't1b' || panelId === 't3b'){ btn.classList.add('gold'); }
+  var container = nav.parentElement;
+  container.querySelectorAll('.tpanel').forEach(function(p){ p.classList.remove('on'); });
+  container.querySelector('[data-panel="'+panelId+'"]').classList.add('on');
+}
+
+/* ===== ENGINE WIDGET ===== */
+var engMode = 'replicate';
+var engRunning = false;
+var engInvited = false;
+
+function setEngine(mode){
+  if(engRunning) return;
+  engMode = mode;
+  document.getElementById('tabRep').classList.toggle('on', mode === 'replicate');
+  document.getElementById('tabAuto').classList.toggle('on', mode === 'automate');
+  document.getElementById('panelReplicate').classList.toggle('on', mode === 'replicate');
+  document.getElementById('panelAutomate').classList.toggle('on', mode === 'automate');
+  resetEngine();
+  runEngine();
+}
+
+function resetEngine(){
+  ['tgt1','tgt2','tgt3'].forEach(function(id){ document.getElementById(id).classList.remove('active'); });
+  ['tag1','tag2','tag3'].forEach(function(id){ var el=document.getElementById(id); el.textContent='waiting\u2026'; el.classList.remove('synced'); });
+  document.getElementById('repGate').classList.remove('active');
+  document.getElementById('pulseGate').classList.remove('run');
+  [1,2,3].forEach(function(n){
+    document.getElementById('aStep'+n).classList.remove('active');
+    document.getElementById('aCheck'+n).classList.remove('done');
+  });
+}
+
+function runEngine(){
+  if(engRunning) return;
+  engRunning = true;
+  resetEngine();
+  if(engMode === 'replicate'){ runReplicate(); } else { runAutomate(); }
+}
+
+function runReplicate(){
+  var pulse = document.getElementById('pulseGate');
+  setTimeout(function(){
+    document.getElementById('repGate').classList.add('active');
+    pulse.classList.remove('run'); void pulse.offsetWidth; pulse.classList.add('run');
+  }, 150);
+
+  var targets = [
+    {node:'tgt1', tag:'tag1', delay:900},
+    {node:'tgt2', tag:'tag2', delay:1150},
+    {node:'tgt3', tag:'tag3', delay:1400}
+  ];
+  targets.forEach(function(t){
+    setTimeout(function(){
+      document.getElementById(t.node).classList.add('active');
+      var el = document.getElementById(t.tag);
+      el.textContent = 'synced \u2713 field mapped';
+      el.classList.add('synced');
+    }, t.delay);
+  });
+
+  setTimeout(function(){
+    engRunning = false;
+    inviteReplay();
+  }, 2200);
+}
+
+function runAutomate(){
+  var steps = [
+    {step:'aStep1', check:'aCheck1', delay:200},
+    {step:'aStep2', check:'aCheck2', delay:850},
+    {step:'aStep3', check:'aCheck3', delay:1500}
+  ];
+  steps.forEach(function(s, i){
+    setTimeout(function(){
+      if(i > 0){ document.getElementById(steps[i-1].step).classList.remove('active'); }
+      document.getElementById(s.step).classList.add('active');
+      setTimeout(function(){ document.getElementById(s.check).classList.add('done'); }, 400);
+    }, s.delay);
+  });
+  setTimeout(function(){
+    document.getElementById('aStep3').classList.remove('active');
+    engRunning = false;
+    inviteReplay();
+  }, 2400);
+}
+
+function inviteReplay(){
+  if(engInvited) return;
+  engInvited = true;
+  var btn = document.getElementById('engRunBtn');
+  btn.classList.add('invite');
+  setTimeout(function(){ btn.classList.remove('invite'); }, 3600);
+}
+
+setTimeout(runEngine, 420);
+</script>
+
+</body>
+</html>
